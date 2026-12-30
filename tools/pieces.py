@@ -161,7 +161,50 @@ def chicken(c1, c2):
         m = mat(rough=.35, coat=.3, sss=.3, bump=.35, bscale=45, var=.05); g = lambda p: mix(c1, c2, .5 + n3(p, 3, v)); blob(.33, .26, .24, g, m, amp=.06, seed=v, shape=lambda q: (q.x, q.y * (1 - .25 * smooth(0, .33, q.x)), q.z)); [blob(.2, .1, .1, g, m, amp=.05, seed=v, loc=(.06, .085 * s, .165), rot=(0, 0, -.12 * s), sub=4) for s in (-1, 1)]
         for s in (-1, 1): blob(.2, .1, .11, g, m, amp=.08, loc=(-.2, .2 * s, .05), rot=(0, 0, -.45 * s)); tube([(-.33, .25 * s, .04), (-.47, .2 * s, .04)], lambda t: .045 - .012 * t, c1, m); blob(.13, .055, .06, g, m, loc=(.16, .25 * s, .04), rot=(0, 0, .5 * s), sub=4)
     return f
-add('whole chicken', chicken('f3d0a4', 'eeb98c'), 2); add('chicken shreds', lambda v, R: [blob(.3, .055, .05, lambda p: fibre(p, 'f3e4c8', 'e0bf92', 30, i), mat(rough=.45, coat=.15, sss=.2, bump=.3), amp=.25, seed=v * 9 + i, sub=4, loc=(R.uniform(-.1, .1), -.25 + i * .072, .02 + .03 * R.random()), rot=(0, 0, R.uniform(-.45, .45))) for i in range(8)])
+def bird(legs, wings, breast):  # the same bird with parts taken off, so each cut can be seen
+    c1, c2 = 'f3d0a4', 'eeb98c'; raw = lambda p, v: fibre(p, 'f6e6cc', 'e6c69c', 16, v)
+    def f(v, R):
+        v = 0; m = mat(rough=.35, coat=.3, sss=.3, bump=.35, bscale=45, var=.05); g = lambda p: mix(c1, c2, .5 + n3(p, 3, v)); body = lambda q: (q.x, q.y * (1 - .25 * smooth(0, .33, q.x)), q.z)
+        def skin(p):  # pale meat where a leg or wing used to be
+            t = 0
+            if not legs: t = max(t, 1 - smooth(.09, .125, math.hypot(p[0] + .19, abs(p[1]) - .2)))
+            if not wings: t = max(t, 1 - smooth(.05, .075, math.hypot(p[0] - .14, abs(p[1]) - .2)))
+            c = g(p) if not t else mix(g(p), mix(raw(p, v), 'c98e78', .8 * (1 - smooth(.02, .045, math.hypot(p[0] + .19 if p[0] < 0 else p[0] - .14, abs(p[1]) - .2)))), t)
+            return c if breast else mix('ecd3ac', 'c79a72', .5 + n3(p, 6, 2))
+        blob(.33, .26 if breast else .23, .24 if breast else .15, skin, m, amp=.06, seed=v, shape=body)
+        if breast: [blob(.2, .1, .1, g, m, amp=.05, seed=v, loc=(.06, .085 * s, .165), rot=(0, 0, -.12 * s), sub=4) for s in (-1, 1)]
+        else:  # breastbone and ribs
+            b = mat(rough=.45, sss=.2, bump=.15, var=.06); tube([(-.24, 0, .17), (0, 0, .24), (.26, 0, .16)], lambda t: .03 - .012 * t, 'f7ecd6', b, steps=6)
+            for i in range(6):
+                for s in (-1, 1): x = -.15 + i * .075; tube([(x, .01 * s, .21), (x - .015, .1 * s, .185), (x - .04, .19 * s, .09)], .013, 'f4e6cb', b, seg=8, steps=5)
+        for s in (-1, 1):
+            if legs: blob(.2, .1, .11, g, m, amp=.08, loc=(-.2, .2 * s, .05), rot=(0, 0, -.45 * s)); tube([(-.33, .25 * s, .04), (-.47, .2 * s, .04)], lambda t: .045 - .012 * t, c1, m)
+            if wings: blob(.13, .055, .06, g, m, loc=(.16, .25 * s, .04), rot=(0, 0, .5 * s), sub=4)
+    return f
+add('whole chicken', bird(1, 1, 1), 1); add('chicken no legs', bird(0, 1, 1), 1); add('chicken no wings', bird(0, 0, 1), 1); add('chicken carcass', bird(0, 0, 0), 1)
+def cleg(v, R):
+    m = mat(rough=.35, coat=.3, sss=.3, bump=.35, bscale=45, var=.05); g = lambda p: mix('f3d0a4', 'e9ae7c', .5 + n3(p, 3, v)); blob(.24, .19, .13, g, m, amp=.08, seed=v, loc=(.2, .03, 0), rot=(0, 0, .3)); blob(.21, .115, .1, g, m, amp=.05, seed=v + 4, loc=(-.1, -.06, .02), rot=(0, 0, .22), shape=lambda q: (q.x, q.y * (.62 + .38 * smooth(-.2, .1, q.x)), q.z)); tube([(-.26, -.1, .02), (-.4, -.13, .02)], .036, 'f1e2c6', mat(rough=.5, sss=.2), steps=3); blob(.05, .06, .05, 'f4e8d0', mat(rough=.5, sss=.2), loc=(-.42, -.135, .02), sub=3)
+add('chicken leg', cleg, 2)
+def cwing(v, R):
+    m = mat(rough=.35, coat=.3, sss=.3, bump=.4, bscale=45, var=.05); g = lambda p: mix('f3d0a4', 'e9ae7c', .5 + n3(p, 4, v)); blob(.2, .1, .09, g, m, amp=.08, seed=v, loc=(-.2, -.1, 0), rot=(0, 0, .75)); blob(.2, .085, .08, g, m, amp=.08, seed=v + 2, loc=(.06, -.08, 0), rot=(0, 0, -.75)); blob(.15, .05, .05, g, m, amp=.08, seed=v + 5, loc=(.29, -.13, 0), rot=(0, 0, .5), shape=lambda q: (q.x, q.y * (1 - .6 * smooth(0, .15, q.x)), q.z))
+add('chicken wing', cwing, 2)
+add('chicken breast', lambda v, R: blob(.43, .21, .13, lambda p: mix(fibre(p, 'f8ead2', 'e8cba3', 14, v), 'efbd8c', smooth(.1, .17, p[1] + .04 * n3(p, 4, v))), mat(rough=.4, coat=.2, sss=.25, bump=.35), amp=.08, seed=v, shape=lambda q: (q.x, q.y * (1 - .6 * smooth(0, .43, q.x)) + .12 * q.x * q.x, q.z)), 2)
+def cbone(v, R):
+    m = mat(rough=.5, sss=.2, bump=.2, var=.08); tube([(-.34, .02, 0), (0, 0, .02), (.34, .03, 0)], lambda t: .034 + .03 * abs(2 * t - 1) ** 3, lambda t, a: mix('f3e6cc', 'c98d6c', .35 + .5 * n3((t * 5, a, 0), 1, v)), m, seg=18, steps=8)
+    for x, y in ((-.36, .06), (-.37, -.03), (.36, .08), (.37, -.02)): blob(.062, .06, .06, 'f0dfc2', m, amp=.1, loc=(x, y, .01), sub=3)
+add('chicken bone', cbone, 2)
+def headon(body, stripe, tail, shell):  # a prawn as you buy it: head, feelers and legs still on
+    def f(v, R):
+        m = mat(**wet, sss=.3, bump=.12, bscale=25, var=.06); N = 10; P = [(.24 * math.cos(.9 + 3.3 * i / N) + .06, .25 * math.sin(.9 + 3.3 * i / N) - .02, .02) for i in range(N + 1)]
+        tube(P, lambda t: .115 * (1 - .5 * t), lambda t, a: mix(body, stripe, .85 * smooth(.55, 1, .5 + .5 * math.cos(t * T * 6 + PI)) * (.35 + .65 * abs(math.sin(a)))), m, seg=18, steps=6)
+        for i in range(2, 9): x, y, _ = P[i]; tube([(x, y, -.02), (x + (.08 - x) * .55, y - y * .55, -.05)], .012, stripe, m, seg=6, steps=2)
+        x, y, _ = P[0]; blob(.17, .11, .11, lambda p: mix(shell, stripe, .5 + n3(p, 6, v)), m, amp=.04, loc=(x + .11, y - .05, .03), rot=(0, 0, -.5), shape=lambda q: (q.x, q.y * (1 - .65 * smooth(0, .17, q.x)), q.z)); tube([(x + .2, y - .08, .08), (x + .3, y - .11, .1)], lambda t: .02 * (1 - .8 * t), stripe, m, seg=8, steps=3)
+        for s in (-1, 1): blob(.022, .022, .022, '15100e', mat(rough=.1, coat=.9), loc=(x + .19, y - .08 + .05 * s, .09), sub=3); tube([(x + .22, y - .1, .05), (x + .1, y + .1 + .02 * s, .05), (x - .25, y + .16 + .03 * s, .03), (-.4, .22 + .05 * s, .02)], .006, stripe, m, seg=5, steps=6)
+        e = P[-1]
+        for s in (-.5, 0, .5): leaf(.17, .04, tail, stripe, m, loc=(e[0] + math.cos(-.55 + s) * .07, e[1] + math.sin(-.55 + s) * .07, .03), rot=-.55 + s, nx=12, ny=6)
+    return f
+add('whole prawns', headon('b9b3a6', '6f7d86', '8a7a68', 'a59f92'), 2); add('whole prawns cooked', headon('fde3d2', 'f0653a', 'e2502a', 'f58a5a'), 2)
+add('chicken shreds', lambda v, R: [blob(.3, .055, .05, lambda p: fibre(p, 'f3e4c8', 'e0bf92', 30, i), mat(rough=.45, coat=.15, sss=.2, bump=.3), amp=.25, seed=v * 9 + i, sub=4, loc=(R.uniform(-.1, .1), -.25 + i * .072, .02 + .03 * R.random()), rot=(0, 0, R.uniform(-.45, .45))) for i in range(8)])
 add('white fish', lambda v, R: blob(.4, .3, .16, lambda p: mix(mix('fbf2e6', 'e8cfbf', smooth(.5, 1, math.sin(p[0] * 34 + 5 * abs(p[1]) * 5))), 'd99a94', .3 * smooth(.1, .3, p[1])), mat(**meat), e=3.4, amp=.12, seed=v))
 def steak(r, a, z):
     if r > .93: return mix('5f6660', '9aa09a', .5 + .5 * math.sin(a))
@@ -268,6 +311,8 @@ add('pork slab', lambda v, R: blob(.47, .3, .18, lambda q: mix('d6655c', 'f7e8dc
 def openb(v, R):
     for y in (-.17, .17): blob(.48, .15, .09, lambda q: mix('fdf3d8', 'efd9a4', .5 + n3(q, 9, v)) if (q[2] > .045 and abs(q[1]) < .115 and abs(q[0]) < .43) else mix('c9812f', 'a85f1c', .5 + n3(q, 4, v)), mat(rough=.6, bump=.5, bscale=40), e=3, amp=.03, seed=v, loc=(0, y, 0))
 add('open baguette', openb, 1)
+def saucebowl(v, R): lathe(curve([(0, -.05), (.3, -.04), (.38, .07), (.45, .2), (.455, .23), (.43, .22), (.36, .1), (.24, 0), (0, 0)], 6), 'f4f1e6', mat(rough=.15, coat=.7, bump=0, var=.02)); lathe([(0, .14), (.2, .145), (.37, .14)], '6e3218', mat(rough=.12, coat=.9, bump=.04, var=.08)); [blob(.03, .022, .02, 'e0ab5c', mat(**dry), loc=(R.uniform(-.2, .2), R.uniform(-.2, .2), .15), sub=2) for i in range(9)]
+add('sauce bowl', saucebowl, 1)
 def mould(inside, z):
     def f(v, R):
         m = mat(rough=.25, metal=1, bump=0, var=.03); lathe(curve([(.3, -.1), (.36, .08), (.42, .24), (.45, .25), (.44, .23), (.38, .06), (.3, -.02), (0, -.02)], 6), 'd9d9d6', m)

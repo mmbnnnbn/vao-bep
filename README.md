@@ -2,7 +2,7 @@
 
 **Play it:** https://mmbnnnbn.github.io/vao-bep/
 
-A cooking game with 24 Vietnamese dishes. You wash, chop, pound, simmer, strain and plate each one by hand, in English or Vietnamese.
+A cooking game with 24 Vietnamese dishes. You swipe to cut, drag to roll, lift food out of the pot and plate each one by hand, in English or Vietnamese.
 
 ## Run it
 
@@ -17,6 +17,7 @@ Then open http://localhost:8000.
 ## Where things are
 
 - `docs/js/dishes.js`: the recipes, step by step. The format is explained at the top.
+- `docs/js/ways.js`: how to cut, peel, tear, fold or roll each food, one hand movement at a time.
 - `docs/js/data.js`: actions, liquids, cooked colours, sizes and Vietnamese names.
 - `docs/js/main.js`: the game itself.
 - `docs/js/sound.js`: kitchen sounds and music, all made in code.
