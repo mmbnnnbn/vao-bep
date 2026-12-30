@@ -1,0 +1,2 @@
+// The fullest table: last step of bánh mì on a small phone.   node tools/busy.cjs url
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 640 } }); await p.goto(process.argv[2] + '#banh-mi'); await p.waitForFunction(() => window.vaobep?.state()?.S); for (let i = 0; i < 12; i++) await p.click('#skip'); await p.waitForTimeout(900); await p.screenshot({ path: 'shots/busy.png' }); await b.close(); })();

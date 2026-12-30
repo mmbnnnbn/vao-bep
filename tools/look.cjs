@@ -1,0 +1,5 @@
+// Pictures of the menu and awkward screen sizes.
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(), u = process.argv[2]; const err = []; const shot = async (n, w, h, hash, f) => { const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => err.push(n + e.message)); await p.goto(u + hash); await p.waitForTimeout(hash ? 4500 : 2500); if (f) await f(p); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) err.push(n + ' too wide by ' + o); await p.screenshot({ path: 'shots/' + n + '.png' }); await p.close(); };
+  await Promise.all([shot('menu-w', 1280, 800, ''), shot('menu-p', 390, 844, ''), shot('land', 844, 390, '#banh-mi'), shot('vi', 390, 700, '#banh-mi', (p) => p.click('#foot .lang')), shot('recipe', 720, 800, '#com-tam', (p) => p.click('#full')), shot('small', 360, 640, '#banh-mi')]);
+  console.log(err.length ? err : 'no errors, nothing too wide'); await b.close(); })();
